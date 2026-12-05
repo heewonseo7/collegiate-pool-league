@@ -4,6 +4,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
+function copySessionOnto(from: NextResponse, to: NextResponse) {
+  for (const cookie of from.cookies.getAll()) {
+    to.cookies.set(cookie);
+  }
+
+  for (const header of ["cache-control", "expires", "pragma"] as const) {
+    const value = from.headers.get(header);
+    if (value) {
+      to.headers.set(header, value);
+    }
+  }
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -41,7 +54,21 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Refresh the session. Do not put logic between createServerClient and this call.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const userId =
+    typeof data?.claims?.sub === "string" ? data.claims.sub : undefined;
+
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/admin") && !userId) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", pathname);
+
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    copySessionOnto(supabaseResponse, redirectResponse);
+    return redirectResponse;
+  }
 
   return supabaseResponse;
 }

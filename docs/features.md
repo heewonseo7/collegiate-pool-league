@@ -181,3 +181,48 @@ Let staff sign in with Google through Supabase Auth (PKCE), so later admin autho
 - Unit: safe redirect path helper.
 - Integration: none (OAuth is external).
 - End-to-end: login page loads with the Google button; home smoke still passes.
+
+## Feature 004: Admin authorization
+
+**Status:** Implemented
+**Roadmap phase:** 3
+
+### Objective
+
+Gate `/admin` so only signed-in users with an `admins` row can open the admin shell. Layout checks are not enough on their own; the shared `requireAdmin` helper is what pages and later Server Actions call.
+
+### Requirements
+
+- Unauthenticated visits to `/admin` redirect to `/login` with a safe `next` back to the admin path.
+- Signed-in users who are not in `admins` see `/unauthorized` (and can sign out).
+- `requireAdmin()` verifies `getClaims()` then reads `admins` with the session client (RLS).
+- Placeholder `/admin` page with a sign-out control.
+- Proxy may redirect unauthenticated `/admin` requests to login; `requireAdmin` remains authoritative for the admin role.
+
+### Scope
+
+- `src/features/auth/require-admin.ts`, login `next` search param, `/admin` layout + page, `/unauthorized`
+- `src/lib/supabase/proxy.ts` optimistic login redirect for `/admin`
+- Docs and e2e for unauthenticated `/admin` → `/login`
+
+### Out of scope
+
+- University/player admin CRUD UI
+- Moderator role
+- Design system styling beyond plain markup
+
+### Dependencies
+
+- Features 001–003. At least one `admins` row for a real admin smoke test (manual).
+
+### Acceptance criteria
+
+- [x] Unauthenticated `/admin` ends on `/login`.
+- [x] `requireAdmin` redirects non-admins to `/unauthorized`.
+- [x] Admin page renders for an admin session (manual or future e2e).
+- [x] `pnpm check`, `pnpm build`, and `pnpm test:e2e` pass.
+
+### Testing strategy
+
+- Unit: access decision helper for missing user / non-admin / admin.
+- End-to-end: unauthenticated `/admin` redirects to login.

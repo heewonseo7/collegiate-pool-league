@@ -7,6 +7,8 @@ export default function Home() {
       <p>This site is under construction.</p>
       <p>
         <Link href="/login">Staff sign in</Link>
+        {" · "}
+        <Link href="/admin">Admin</Link>
       </p>
     </main>
   );

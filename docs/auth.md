@@ -4,13 +4,15 @@ Staff sign in with Google through Supabase Auth. Spectators never sign in. Admin
 
 ## App routes
 
-| Route            | Purpose                              |
-| ---------------- | ------------------------------------ |
-| `/login`         | Start Google OAuth                   |
-| `/auth/callback` | Exchange the PKCE code for a session |
-| `/auth/error`    | Shown when sign-in fails             |
+| Route            | Purpose                               |
+| ---------------- | ------------------------------------- |
+| `/login`         | Start Google OAuth (staff)            |
+| `/auth/callback` | Exchange the PKCE code for a session  |
+| `/auth/error`    | Shown when sign-in fails              |
+| `/admin`         | Admin shell; requires an `admins` row |
+| `/unauthorized`  | Signed in, but not an admin           |
 
-Sign-in and sign-out run as Server Actions in `src/features/auth/actions.ts`.
+Sign-in and sign-out run as Server Actions in `src/features/auth/actions.ts`. `/admin` calls `requireAdmin()` so Google sign-in alone is not enough.
 
 ## Hosted project setup
 

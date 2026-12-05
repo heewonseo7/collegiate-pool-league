@@ -49,10 +49,10 @@ A feature imports another feature only through that feature's deliberate public 
 
 `src/app/` stays thin. Pages, route handlers, and Server Actions parse input with Zod, check authorization, call feature code, and render or return the result. Business rules never live in route files or React components.
 
-## Public and administrative interfaces (Planned)
+## Public and administrative interfaces
 
-- Public site in the `(public)` route group. No login. Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
-- Admin interface under `/admin` (route group `(admin)` with an `admin/` segment) with its own layout. Covers university, player, competition, and roster management, live tournament control, the event wheel, player selection, scorekeeping, and result correction.
+- **Planned.** Public site in the `(public)` route group. No login. Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
+- **Established.** Admin shell under `/admin` with its own layout. `requireAdmin()` checks Google session claims and the `admins` table. Unauthenticated visitors are sent to `/login`; signed-in non-admins see `/unauthorized`. Product admin tools (universities, players, competitions, live control) come later.
 - Both share one Supabase project and one deployment.
 
 ## Server and client responsibilities
@@ -68,7 +68,7 @@ A feature imports another feature only through that feature's deliberate public 
 - **Established.** The schema lives in SQL migrations in `supabase/migrations/`, applied with the Supabase CLI. Local development runs the stack in Docker with `pnpm db:start`. CI uses placeholder public env values only, never production credentials.
 - **Established.** `pnpm db:types` generates `src/types/database.ts` from the local database. CI fails when the committed file does not match the migrations.
 - **Established.** Server code uses a request-scoped Supabase client (`@supabase/ssr`) that carries the user's session cookies, so row-level security applies to every query. Browser code uses the same publishable key. There is no service-role client in the app.
-- **Established.** `src/proxy.ts` refreshes the auth session on matched requests via `getClaims()`. It does not enforce login redirects yet.
+- **Established.** `src/proxy.ts` refreshes the auth session on matched requests via `getClaims()`, and sends unauthenticated `/admin` requests to `/login`. Role checks still run in `requireAdmin()`.
 - **Established.** Required public environment variables are listed in `.env.example` and validated with Zod in `src/lib/env.ts` before clients are created.
 - **Planned.** The app does not read application tables yet.
 
@@ -76,10 +76,10 @@ A feature imports another feature only through that feature's deliberate public 
 
 [Auth](auth.md) documents Google provider setup for hosted and local Supabase.
 
-- **Established.** Spectators never sign in. Staff sign in with Google OAuth through Supabase Auth (`/login`, `/auth/callback`, PKCE via `@supabase/ssr`).
+- **Established.** Spectators never sign in. Staff sign in with Google OAuth through Supabase Auth (`/login`, `/auth/callback`, PKCE via `@supabase/ssr`). Signing in alone does not grant admin rights.
 - **Established.** Roles are rows in the database, not OAuth claims and not environment lists. The `admins` table holds the admin role. Rows are added by hand as `postgres`, and no application role can write to the table.
 - **Established.** Row-level security enforces the role in Postgres. Everyone can read schools, players, and memberships. Only admins can write them, through the `private.is_admin()` check.
-- **Planned.** Every admin page, route handler, and Server Action checks the role on the server, close to the data it reads or writes. A layout check alone is not enough, because layouts do not rerun on every navigation. An unlisted URL is not access control.
+- **Established.** Admin UI entry uses `requireAdmin()` (session claims + `admins` row). Later admin Server Actions and route handlers must call the same helper (or equivalent) close to the data they touch. A layout check alone is not enough.
 - **Deferred.** The `moderator` role. Feature 001 has admins only.
 
 ## Tournament mutations and concurrency (Planned)

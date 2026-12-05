@@ -31,7 +31,7 @@ Visual identity, typography, color tokens, Tailwind theme, and shared UI primiti
 
 Supabase project setup, local development with the Supabase CLI, first migrations, Google OAuth, role records for admins and moderators, row-level security, server-side authorization for `/admin`, and env validation with Zod.
 
-In progress. Features 001–003 cover the schema, Supabase clients, and Google sign-in. See [Database](database.md) and [Auth](auth.md). Remaining: server-side authorization for `/admin`. Moderator roles are deferred.
+In progress. Features 001–004 cover the schema, Supabase clients, Google sign-in, and `/admin` authorization. See [Database](database.md) and [Auth](auth.md). Moderator roles are deferred. Next roadmap work after this phase is design system or university management.
 
 ## 4. University management
 
