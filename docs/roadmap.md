@@ -27,7 +27,7 @@ Done. Next.js app with strict TypeScript, pnpm, Tailwind, ESLint, Prettier, Vite
 
 Visual identity, typography, color tokens, Tailwind theme, and shared UI primitives used by both interfaces.
 
-In progress for **admin only**: shadcn/ui primitives under `src/components/ui/`, theme tokens scoped to the `/admin` layout. Public design system remains deferred.
+In progress for **admin only**: shadcn/ui primitives under `src/components/ui/`, theme tokens scoped to the `/admin` layout. On the public side, only brand tokens and the navbar exist (Feature 008); the rest of the public design system is not started.
 
 ## 3. Database and authentication
 

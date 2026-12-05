@@ -51,7 +51,7 @@ A feature imports another feature only through that feature's deliberate public 
 
 ## Public and administrative interfaces
 
-- **Planned.** Public site in the `(public)` route group. No login. Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
+- **In progress.** Public site in the `(public)` route group with a shared navbar (`src/features/navigation/`). No login. Planned: Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
 - **Established.** Admin shell under `/admin` with its own layout. `requireAdmin()` checks Google session claims and the `admins` table. Unauthenticated visitors are sent to `/login`; signed-in non-admins see `/unauthorized`.
 - **Established.** Admin UI uses shadcn/ui (theme scoped to `/admin`) for universities and players. Competitions and live control come later.
 - **Established.** Public university profiles at `/schools/[slug]` (archived schools stay readable). Public player pages deferred.

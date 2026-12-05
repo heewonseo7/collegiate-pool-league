@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* League brand tokens, used by the public interface. */
+@theme {
+  --color-brand-white: #ffffff;
+  --color-brand-navy: #192e55;
+  --color-brand-red: #ff2424;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);

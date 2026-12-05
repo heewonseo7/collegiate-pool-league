@@ -352,3 +352,40 @@ Let admins create and manage players and their university affiliations with pres
 - Unit: player schemas and slug helper.
 - DB: membership transfer atomicity / no-overlap via RPC.
 - E2E: unauthenticated `/admin/players` → login.
+
+## Feature 008: Public navbar
+
+**Status:** Implemented
+**Roadmap phase:** 2 (partial)
+
+### Objective
+
+Give spectators consistent site navigation on public pages.
+
+### Requirements
+
+- CPL text wordmark (Oxanium Bold), centered Geist navigation, Instagram link.
+- Matches, Teams, and About open full-width panels of navy blocks. Rankings is a direct link.
+- Panels work with hover, keyboard (including Escape), and touch, and respect reduced motion.
+- Mobile uses a menu button with expandable sections.
+
+### Scope
+
+- `src/features/navigation/`, `src/app/(public)/`, brand tokens in `globals.css`, `@tabler/icons-react` (Instagram only; `lucide-react` has no brand icons).
+
+### Out of scope
+
+- Admin UI, homepage sections, destination pages, logos or artwork.
+
+### Dependencies
+
+- Phase 1.
+
+### Acceptance criteria
+
+- [x] Requirements verified at desktop, tablet, and mobile widths.
+- [ ] Independent review.
+
+### Testing strategy
+
+- End-to-end: `tests/e2e/navbar.spec.ts`.
