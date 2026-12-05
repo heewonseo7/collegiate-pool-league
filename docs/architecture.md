@@ -28,7 +28,7 @@ One Next.js application in one repository. No separate backend or admin applicat
 ```
 src/
   app/          Routes, layouts, route handlers           Established
-  features/     Domain features (`auth` established)      In progress
+  features/     Domain features (`auth`, `universities`)  In progress
   components/   UI shared by two or more features         Planned
   lib/          Shared infrastructure (env, Supabase clients)  Established
   types/        Generated database types                  Established
@@ -52,7 +52,8 @@ A feature imports another feature only through that feature's deliberate public 
 ## Public and administrative interfaces
 
 - **Planned.** Public site in the `(public)` route group. No login. Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
-- **Established.** Admin shell under `/admin` with its own layout. `requireAdmin()` checks Google session claims and the `admins` table. Unauthenticated visitors are sent to `/login`; signed-in non-admins see `/unauthorized`. Product admin tools (universities, players, competitions, live control) come later.
+- **Established.** Admin shell under `/admin` with its own layout. `requireAdmin()` checks Google session claims and the `admins` table. Unauthenticated visitors are sent to `/login`; signed-in non-admins see `/unauthorized`. Universities can be managed under `/admin/universities`. Players, competitions, and live control come later.
+- **Established.** Public university profiles at `/schools/[slug]` (archived schools stay readable).
 - Both share one Supabase project and one deployment.
 
 ## Server and client responsibilities
@@ -70,7 +71,7 @@ A feature imports another feature only through that feature's deliberate public 
 - **Established.** Server code uses a request-scoped Supabase client (`@supabase/ssr`) that carries the user's session cookies, so row-level security applies to every query. Browser code uses the same publishable key. There is no service-role client in the app.
 - **Established.** `src/proxy.ts` refreshes the auth session on matched requests via `getClaims()`, and sends unauthenticated `/admin` requests to `/login`. Role checks still run in `requireAdmin()`.
 - **Established.** Required public environment variables are listed in `.env.example` and validated with Zod in `src/lib/env.ts` before clients are created.
-- **Planned.** The app does not read application tables yet.
+- **Established.** The app reads and writes `schools` through feature data access in `src/features/universities/`. Other application tables are unused by the app so far.
 
 ## Authentication and authorization
 

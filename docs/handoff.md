@@ -10,24 +10,24 @@ No active feature.
 
 ## Completed
 
-- Features 001–004: schema, clients, Google staff sign-in, `/admin` authorization shell.
+- Features 001–005: schema, clients, Google staff sign-in, `/admin` gate, university admin CRUD + public profiles.
 
 ## Remaining
 
-- Insert your user into `admins` (SQL) to smoke-test `/admin` as an admin.
+- Commit Feature 005 when ready.
 - Confirm CI after push.
-- Next product work: design system or university management (roadmap).
+- Next: design system or player management (roadmap).
 
 ## Decisions
 
-- Google sign-in is for staff. Admin rights require an `admins` row.
-- `requireAdmin()` is the authoritative check; proxy only bounces signed-out `/admin` traffic to login.
+- Universities use the `schools` table; UI says “universities.”
+- No logo upload in this slice. Plain markup (design system deferred).
 
 ## Verification
 
-Feature 004 on 2026-12-04: `pnpm check` (12 unit tests), `pnpm build`, `CI=1 pnpm test:e2e` (3 tests) passed.
+Feature 005 on 2026-12-04: `pnpm check` (21 unit tests), `pnpm build`, `CI=1 pnpm test:e2e` (5 tests) passed.
 
 ## Next steps
 
-1. Provision an admin row and open `/admin` while signed in.
-2. Pick the next roadmap slice (design system or university management).
+1. Commit Feature 005 when approved.
+2. Smoke-test create/edit/archive as admin at `/admin/universities`.

@@ -226,3 +226,47 @@ Gate `/admin` so only signed-in users with an `admins` row can open the admin sh
 
 - Unit: access decision helper for missing user / non-admin / admin.
 - End-to-end: unauthenticated `/admin` redirects to login.
+
+## Feature 005: University management
+
+**Status:** Implemented
+**Roadmap phase:** 4
+
+### Objective
+
+Let admins create, edit, and archive universities (`schools`), and let spectators view public university profiles by slug.
+
+### Requirements
+
+- Admin list at `/admin/universities` (active and archived).
+- Create and edit forms for name, short name, and slug (Zod-validated to match DB rules).
+- Archive and restore (no hard delete). Unique slug conflicts show a clear form error.
+- Public profile at `/schools/[slug]` (archived schools remain readable).
+- Mutations call `requireAdmin()` then write with the session Supabase client.
+
+### Scope
+
+- `src/features/universities/`, admin university routes, public `/schools/[slug]`, docs/handoff/roadmap updates.
+
+### Out of scope
+
+- Logo upload / storage
+- Design system
+- Players and memberships
+
+### Dependencies
+
+- Features 001–004. Design system deferred; plain markup.
+
+### Acceptance criteria
+
+- [x] Admins can create, edit, archive, and restore universities.
+- [x] Public profile renders for an existing slug; missing slug shows the not-found UI.
+- [x] Unauthenticated `/admin/universities` redirects to login.
+- [x] Unit tests cover school Zod schemas.
+- [x] `pnpm check`, `pnpm build`, and `pnpm test:e2e` pass.
+
+### Testing strategy
+
+- Unit: school field schemas (slug, lengths, blank names).
+- End-to-end: unauthenticated admin universities → login; missing public slug shows not-found UI (Cache Components may keep HTTP 200 while streaming).

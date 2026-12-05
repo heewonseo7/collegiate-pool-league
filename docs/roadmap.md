@@ -6,8 +6,8 @@ Status values: **Done**, **In progress**, **Not started**. A phase is Done only 
 | --- | --------------------------------- | ----------- | ---------- |
 | 1   | Repository foundation             | Done        | none       |
 | 2   | Design system                     | Not started | 1          |
-| 3   | Database and authentication       | In progress | 1          |
-| 4   | University management             | Not started | 2, 3       |
+| 3   | Database and authentication       | Done        | 1          |
+| 4   | University management             | Done        | 2, 3       |
 | 5   | Player management                 | Not started | 4          |
 | 6   | Competition management            | Not started | 4, 5       |
 | 7   | Tournament engine                 | Not started | 1          |
@@ -31,11 +31,13 @@ Visual identity, typography, color tokens, Tailwind theme, and shared UI primiti
 
 Supabase project setup, local development with the Supabase CLI, first migrations, Google OAuth, role records for admins and moderators, row-level security, server-side authorization for `/admin`, and env validation with Zod.
 
-In progress. Features 001–004 cover the schema, Supabase clients, Google sign-in, and `/admin` authorization. See [Database](database.md) and [Auth](auth.md). Moderator roles are deferred. Next roadmap work after this phase is design system or university management.
+Done for the current scope. Features 001–004 cover the schema, Supabase clients, Google sign-in, and `/admin` authorization. See [Database](database.md) and [Auth](auth.md). Moderator roles remain deferred.
 
 ## 4. University management
 
 Admin create and edit for universities. Public university profiles.
+
+Done for the current scope. Feature 005: admin list/create/edit/archive and public `/schools/[slug]` profiles on `schools`, plain markup (design system still deferred). Logos/storage remain out of scope.
 
 ## 5. Player management
 
