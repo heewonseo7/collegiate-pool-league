@@ -10,25 +10,25 @@ No active feature.
 
 ## Completed
 
-- App foundation: Next.js in `src/app/`, pnpm, TypeScript, Tailwind, ESLint, Prettier, Vitest, Playwright, CI.
-- Core schema: `admins`, `schools`, `players`, `school_memberships`, RLS, generated types, pgTAP tests, local Supabase CLI. Migrations applied to the linked remote project.
+- App foundation and core schema (Feature 001), including remote migration apply.
+- Feature 002: Zod public env validation, typed browser/server Supabase clients, session-refresh `src/proxy.ts`.
 
 ## Remaining
 
-- Supabase clients in the app, Google OAuth, `/admin` authorization, Zod env validation.
-- Confirm CI on the GitHub remote after push.
+- Google OAuth and `/admin` authorization.
+- Commit Feature 002 when ready; confirm CI after push.
 
 ## Decisions
 
-- Vitest runs in Node. Add jsdom and React Testing Library with the first component test.
-- Model choices live in each developer's tool settings, never in the repository.
-- Commits must not include `Co-Authored-By` or other AI attribution trailers.
+- Publishable key only. No service-role client in the app.
+- Next.js 16 uses `src/proxy.ts` (not `middleware.ts`) for session refresh.
+- CI sets placeholder `NEXT_PUBLIC_SUPABASE_*` values so build and e2e can run without a real project.
 
 ## Verification
 
-Schema and foundation checks were run while building this. Re-run `pnpm check` / `pnpm build` before the next feature if the tree has drifted.
+Feature 002 on 2026-12-04: `pnpm check` passed (4 unit tests), `pnpm build` passed, `CI=1 pnpm test:e2e` passed (1 smoke).
 
 ## Next steps
 
-1. Spec and build the remaining auth/client pieces.
-2. Push to GitHub when ready and confirm CI.
+1. Commit Feature 002 when approved.
+2. Spec and build Google sign-in.

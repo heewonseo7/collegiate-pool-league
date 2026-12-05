@@ -16,10 +16,10 @@ Each section is marked **Established** (exists in the repository now) or **Plann
 | End-to-end tests        | Playwright (Chromium)                                 | Established               |
 | CI                      | GitHub Actions                                        | Established               |
 | Database                | Supabase PostgreSQL, Supabase CLI for local dev       | Established, phase 3      |
-| Auth, realtime, storage | Supabase                                              | Planned, phase 3          |
-| Runtime validation      | Zod                                                   | Planned, phase 3          |
+| Auth, realtime, storage | Supabase                                              | In progress, phase 3      |
+| Runtime validation      | Zod                                                   | Established, phase 3      |
 
-The Supabase CLI is a dev dependency. The Supabase client packages and Zod are installed when app code first reads the database.
+The Supabase CLI is a dev dependency. `@supabase/supabase-js`, `@supabase/ssr`, and Zod are app dependencies.
 
 ## Application structure
 
@@ -30,7 +30,7 @@ src/
   app/          Routes, layouts, route handlers           Established
   features/     Domain features, one directory each       Planned
   components/   UI shared by two or more features         Planned
-  lib/          Shared infrastructure (Supabase clients)  Planned
+  lib/          Shared infrastructure (env, Supabase clients)  Established
   types/        Generated database types                  Established
 supabase/       Migrations, database tests, local config  Established
 tests/e2e/      Playwright workflows                      Established
@@ -65,11 +65,12 @@ A feature imports another feature only through that feature's deliberate public 
 [Database](database.md) documents the schema, constraints, access rules, and migration workflow.
 
 - **Established.** PostgreSQL in Supabase is the source of truth for application data. The schema has four tables: `admins`, `schools`, `players`, and `school_memberships`.
-- **Established.** The schema lives in SQL migrations in `supabase/migrations/`, applied with the Supabase CLI. Local development runs the stack in Docker with `pnpm db:start`. CI uses no production credentials, and the repository is not linked to the hosted project.
+- **Established.** The schema lives in SQL migrations in `supabase/migrations/`, applied with the Supabase CLI. Local development runs the stack in Docker with `pnpm db:start`. CI uses placeholder public env values only, never production credentials.
 - **Established.** `pnpm db:types` generates `src/types/database.ts` from the local database. CI fails when the committed file does not match the migrations.
-- **Planned.** The app does not read the database yet. Server code will use a request-scoped Supabase client that carries the user's session (`@supabase/ssr`), so row-level security applies to every query.
-- **Planned.** Browser code uses the publishable key only, for reads and realtime subscriptions permitted by row-level security.
-- **Planned.** Required environment variables are listed in `.env.example`.
+- **Established.** Server code uses a request-scoped Supabase client (`@supabase/ssr`) that carries the user's session cookies, so row-level security applies to every query. Browser code uses the same publishable key. There is no service-role client in the app.
+- **Established.** `src/proxy.ts` refreshes the auth session on matched requests via `getClaims()`. It does not enforce login redirects yet.
+- **Established.** Required public environment variables are listed in `.env.example` and validated with Zod in `src/lib/env.ts` before clients are created.
+- **Planned.** The app does not read application tables yet.
 
 ## Authentication and authorization
 

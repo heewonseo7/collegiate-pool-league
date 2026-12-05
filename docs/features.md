@@ -86,3 +86,50 @@ Create the PostgreSQL foundation in Supabase for schools, players, their members
 - Unit: none. No application logic changed.
 - Integration: pgTAP tests for every constraint and for each role (`anon`, signed-in user, admin) on each table and operation, including self-granting admin.
 - End-to-end: none. No routes changed.
+
+## Feature 002: Env validation and Supabase clients
+
+**Status:** Implemented
+**Roadmap phase:** 3
+
+### Objective
+
+Make the app able to talk to Supabase safely: required public env vars are validated with Zod, and request-scoped browser/server clients (plus session refresh) are ready for later auth and data features.
+
+### Requirements
+
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are listed in `.env.example` and parsed with Zod before use.
+- A browser client (`@supabase/ssr`) for Client Components, typed with `Database`.
+- A server client for Server Components, Server Actions, and route handlers, typed with `Database`, using request cookies so RLS sees the user session.
+- A Next.js Proxy refreshes the auth session on matched requests via `getClaims()`.
+- No service-role key in the app. Publishable key only.
+
+### Scope
+
+- `src/lib/env.ts`, `src/lib/supabase/{client,server,proxy}.ts`, `src/proxy.ts`
+- Dependencies: `zod`, `@supabase/supabase-js`, `@supabase/ssr`
+- `.env.example`, CI env for verify/e2e builds, docs (`architecture`, `handoff`, README as needed)
+
+### Out of scope
+
+- Google OAuth UI and callback routes
+- `/admin` authorization helpers or pages
+- Reading or writing application tables from the app
+- Service-role clients
+
+### Dependencies
+
+- Feature 001 (schema and generated types).
+
+### Acceptance criteria
+
+- [x] Missing or invalid env fails with a clear Zod error when clients are created.
+- [x] Browser and server factories return typed Supabase clients.
+- [x] Proxy refreshes sessions without guarding routes (no login redirects yet).
+- [x] `pnpm check` and `pnpm build` pass. `pnpm test:e2e` still passes (smoke).
+
+### Testing strategy
+
+- Unit: Zod env schema accepts valid values and rejects missing/invalid ones.
+- Integration: none (no DB reads from the app yet).
+- End-to-end: existing home smoke test still passes with CI placeholder env.

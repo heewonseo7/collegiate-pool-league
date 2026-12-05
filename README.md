@@ -6,7 +6,7 @@ Phase 1 (repository foundation) is done. Phase 3 (database and authentication) i
 
 ## Technology stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, and Supabase PostgreSQL. Zod and Supabase auth, storage, and realtime arrive in later work.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, Supabase PostgreSQL, `@supabase/ssr` clients, and Zod env validation. Google OAuth and admin authorization arrive next.
 
 ## Local setup
 
@@ -22,12 +22,12 @@ Open http://localhost:3000.
 
 ## Environment variables
 
-| Variable                               | Required from | Purpose                           |
-| -------------------------------------- | ------------- | --------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Phase 3       | Supabase project URL              |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Phase 3       | Supabase publishable (public) key |
+| Variable                               | Required | Purpose                           |
+| -------------------------------------- | -------- | --------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Yes      | Supabase project URL              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes      | Supabase publishable (public) key |
 
-The app reads no environment variables yet. Never commit `.env.local` or real credentials.
+Fill `.env.local` from `pnpm exec supabase status -o env` after `pnpm db:start`, or from the hosted project settings. Never commit `.env.local` or real credentials.
 
 ## Commands
 
