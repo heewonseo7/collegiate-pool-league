@@ -133,3 +133,51 @@ Make the app able to talk to Supabase safely: required public env vars are valid
 - Unit: Zod env schema accepts valid values and rejects missing/invalid ones.
 - Integration: none (no DB reads from the app yet).
 - End-to-end: existing home smoke test still passes with CI placeholder env.
+
+## Feature 003: Google sign-in
+
+**Status:** Implemented
+**Roadmap phase:** 3
+
+### Objective
+
+Let staff sign in with Google through Supabase Auth (PKCE), so later admin authorization can check a real session against the `admins` table.
+
+### Requirements
+
+- A `/login` page with a "Sign in with Google" control that starts OAuth via a Server Action.
+- An `/auth/callback` route exchanges the PKCE code for a session and redirects to a safe relative `next` path.
+- Sign-out clears the session via a Server Action.
+- Open redirects are rejected (`next` must be a same-origin relative path).
+- Setup steps for Google Cloud + Supabase Auth (hosted and local) are documented.
+
+### Scope
+
+- `src/features/auth/`, `src/app/login/`, `src/app/auth/`, home link to login
+- `supabase/config.jsonc` redirect URLs and Google provider stub
+- Docs: auth setup, architecture/roadmap/handoff updates
+- E2E: login page smoke
+
+### Out of scope
+
+- `/admin` role checks and admin UI
+- Restricting who may sign in (any Google user can create an `auth.users` row; admin rights stay in `admins`)
+- Design-system styling beyond plain markup
+
+### Dependencies
+
+- Feature 002 (env + clients). Manual Google provider credentials in the Supabase project.
+
+### Acceptance criteria
+
+- [x] `/login` shows Sign in with Google and posts to a Server Action that redirects to Google (or `/auth/error` on failure).
+- [x] `/auth/callback` exchanges `code` and redirects safely; failures go to `/auth/error`.
+- [x] Sign-out clears the session and returns home.
+- [x] Unit tests cover safe `next` path rules.
+- [x] `pnpm check`, `pnpm build`, and `pnpm test:e2e` pass.
+
+### Testing strategy
+
+- Unit: safe redirect path helper.
+- Integration: none (OAuth is external).
+- End-to-end: login page loads with the Google button; home smoke still passes.

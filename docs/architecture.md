@@ -16,7 +16,7 @@ Each section is marked **Established** (exists in the repository now) or **Plann
 | End-to-end tests        | Playwright (Chromium)                                 | Established               |
 | CI                      | GitHub Actions                                        | Established               |
 | Database                | Supabase PostgreSQL, Supabase CLI for local dev       | Established, phase 3      |
-| Auth, realtime, storage | Supabase                                              | In progress, phase 3      |
+| Auth, realtime, storage | Supabase Auth (Google), realtime/storage later        | In progress, phase 3      |
 | Runtime validation      | Zod                                                   | Established, phase 3      |
 
 The Supabase CLI is a dev dependency. `@supabase/supabase-js`, `@supabase/ssr`, and Zod are app dependencies.
@@ -28,7 +28,7 @@ One Next.js application in one repository. No separate backend or admin applicat
 ```
 src/
   app/          Routes, layouts, route handlers           Established
-  features/     Domain features, one directory each       Planned
+  features/     Domain features (`auth` established)      In progress
   components/   UI shared by two or more features         Planned
   lib/          Shared infrastructure (env, Supabase clients)  Established
   types/        Generated database types                  Established
@@ -74,8 +74,9 @@ A feature imports another feature only through that feature's deliberate public 
 
 ## Authentication and authorization
 
-- **Planned.** Spectators never sign in.
-- **Planned.** Staff sign in with Google OAuth through Supabase Auth.
+[Auth](auth.md) documents Google provider setup for hosted and local Supabase.
+
+- **Established.** Spectators never sign in. Staff sign in with Google OAuth through Supabase Auth (`/login`, `/auth/callback`, PKCE via `@supabase/ssr`).
 - **Established.** Roles are rows in the database, not OAuth claims and not environment lists. The `admins` table holds the admin role. Rows are added by hand as `postgres`, and no application role can write to the table.
 - **Established.** Row-level security enforces the role in Postgres. Everyone can read schools, players, and memberships. Only admins can write them, through the `private.is_admin()` check.
 - **Planned.** Every admin page, route handler, and Server Action checks the role on the server, close to the data it reads or writes. A layout check alone is not enough, because layouts do not rerun on every navigation. An unlisted URL is not access control.

@@ -6,7 +6,7 @@ Phase 1 (repository foundation) is done. Phase 3 (database and authentication) i
 
 ## Technology stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, Supabase PostgreSQL, `@supabase/ssr` clients, and Zod env validation. Google OAuth and admin authorization arrive next.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, Supabase PostgreSQL, `@supabase/ssr` clients, Zod env validation, and Google sign-in. Admin authorization arrives next.
 
 ## Local setup
 
@@ -64,6 +64,7 @@ The `db:` commands need Docker. `pnpm check` does not. See [the database guide](
 - [Agent and contributor guidelines](AGENTS.md)
 - [Architecture](docs/architecture.md)
 - [Database](docs/database.md)
+- [Authentication](docs/auth.md)
 - [Roadmap](docs/roadmap.md)
 - [Feature specification template](docs/features.md)
 - [Handoff for unfinished work](docs/handoff.md)
