@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Collegiate Pool League
 
-## Getting Started
+A web platform for collegiate billiards competitions between universities: profiles, live scoreboards, results, statistics, and rankings for spectators, plus tournament administration for staff. The competition format is inspired by the Mosconi Cup.
 
-First, run the development server:
+Phase 1 (repository foundation) is done. Phase 3 (database and authentication) is in progress. See [the roadmap](docs/roadmap.md).
+
+## Technology stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, and Supabase PostgreSQL. Zod and Supabase auth, storage, and realtime arrive in later work.
+
+## Local setup
+
+Requirements: Node.js 22.13 or later on the 22 or 24 line (`nvm use` reads `.nvmrc`, which CI also uses) and pnpm 10 (`corepack enable` selects the pinned version). The local database also needs Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable                               | Required from | Purpose                           |
+| -------------------------------------- | ------------- | --------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Phase 3       | Supabase project URL              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Phase 3       | Supabase publishable (public) key |
 
-## Learn More
+The app reads no environment variables yet. Never commit `.env.local` or real credentials.
 
-To learn more about Next.js, take a look at the following resources:
+## Commands
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command             | Description                                   |
+| ------------------- | --------------------------------------------- |
+| `pnpm dev`          | Start the development server                  |
+| `pnpm build`        | Production build                              |
+| `pnpm start`        | Serve the production build                    |
+| `pnpm lint`         | ESLint                                        |
+| `pnpm typecheck`    | Generate route types and run `tsc`            |
+| `pnpm format`       | Format with Prettier                          |
+| `pnpm format:check` | Check formatting                              |
+| `pnpm test`         | Unit tests (Vitest)                           |
+| `pnpm test:watch`   | Unit tests in watch mode                      |
+| `pnpm test:e2e`     | End-to-end tests (Playwright)                 |
+| `pnpm check`        | Format check, lint, typecheck, and unit tests |
+| `pnpm db:start`     | Start the local Supabase stack in Docker      |
+| `pnpm db:stop`      | Stop the local Supabase stack                 |
+| `pnpm db:reset`     | Rebuild the local database from migrations    |
+| `pnpm db:test`      | Database tests (pgTAP)                        |
+| `pnpm db:types`     | Regenerate `src/types/database.ts`            |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The `db:` commands need Docker. `pnpm check` does not. See [the database guide](docs/database.md) for the schema and migration workflow.
 
-## Deploy on Vercel
+## Testing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Unit tests live next to source files as `src/**/*.test.ts(x)`.
+- End-to-end tests live in `tests/e2e/`. Install the browser once with `pnpm exec playwright install chromium`. `pnpm test:e2e` builds the app and serves the production build on `127.0.0.1:3100`, so it never tests a running dev server.
+- Database tests live in `supabase/tests/database/`. Run `pnpm db:start` once, then `pnpm db:test`.
+- CI runs all three suites on every pull request and push to `main`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+
+- [Agent and contributor guidelines](AGENTS.md)
+- [Architecture](docs/architecture.md)
+- [Database](docs/database.md)
+- [Roadmap](docs/roadmap.md)
+- [Feature specification template](docs/features.md)
+- [Handoff for unfinished work](docs/handoff.md)

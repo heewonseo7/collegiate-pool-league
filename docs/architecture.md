@@ -1,0 +1,107 @@
+# Architecture
+
+Each section is marked **Established** (exists in the repository now) or **Planned** (decided, not yet built).
+
+## Technology stack
+
+| Concern                 | Choice                                                | Status                    |
+| ----------------------- | ----------------------------------------------------- | ------------------------- |
+| Framework               | Next.js 16 (App Router, Turbopack)                    | Established               |
+| UI runtime              | React 19                                              | Established               |
+| Language                | TypeScript 5, `strict` and `noUncheckedIndexedAccess` | Established               |
+| Styling                 | Tailwind CSS 4                                        | Established, no theme yet |
+| Package manager         | pnpm, Node.js 22                                      | Established               |
+| Lint and format         | ESLint (`eslint-config-next`), Prettier               | Established               |
+| Unit tests              | Vitest                                                | Established               |
+| End-to-end tests        | Playwright (Chromium)                                 | Established               |
+| CI                      | GitHub Actions                                        | Established               |
+| Database                | Supabase PostgreSQL, Supabase CLI for local dev       | Established, phase 3      |
+| Auth, realtime, storage | Supabase                                              | Planned, phase 3          |
+| Runtime validation      | Zod                                                   | Planned, phase 3          |
+
+The Supabase CLI is a dev dependency. The Supabase client packages and Zod are installed when app code first reads the database.
+
+## Application structure
+
+One Next.js application in one repository. No separate backend or admin application.
+
+```
+src/
+  app/          Routes, layouts, route handlers           Established
+  features/     Domain features, one directory each       Planned
+  components/   UI shared by two or more features         Planned
+  lib/          Shared infrastructure (Supabase clients)  Planned
+  types/        Generated database types                  Established
+supabase/       Migrations, database tests, local config  Established
+tests/e2e/      Playwright workflows                      Established
+docs/           Project documentation                     Established
+```
+
+Directories are created when their first file has a purpose.
+
+### Feature boundaries (Planned)
+
+Each feature directory owns its components, hooks, Zod schemas, data access, domain logic, and tests. Expected features: `universities`, `players`, `competitions`, `rosters`, `tournament` (engine), `live` (spectator views), `stats`, and `auth`.
+
+A feature imports another feature only through that feature's deliberate public module. Code moves to `src/components/`, `src/lib/`, or `src/types/` only when a second feature needs it.
+
+### Request flow (Planned)
+
+`src/app/` stays thin. Pages, route handlers, and Server Actions parse input with Zod, check authorization, call feature code, and render or return the result. Business rules never live in route files or React components.
+
+## Public and administrative interfaces (Planned)
+
+- Public site in the `(public)` route group. No login. Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
+- Admin interface under `/admin` (route group `(admin)` with an `admin/` segment) with its own layout. Covers university, player, competition, and roster management, live tournament control, the event wheel, player selection, scorekeeping, and result correction.
+- Both share one Supabase project and one deployment.
+
+## Server and client responsibilities
+
+- **Established.** Server Components are the default. Cache Components (`cacheComponents`) and partial prefetching are enabled in `next.config.ts`.
+- **Planned.** Client Components only where the browser is required: realtime subscriptions, presentation mode controls, the event wheel animation, and interactive admin forms. Client Components receive data from the server and send mutations back through Server Actions or route handlers. They never write authoritative state directly.
+
+## Supabase integration
+
+[Database](database.md) documents the schema, constraints, access rules, and migration workflow.
+
+- **Established.** PostgreSQL in Supabase is the source of truth for application data. The schema has four tables: `admins`, `schools`, `players`, and `school_memberships`.
+- **Established.** The schema lives in SQL migrations in `supabase/migrations/`, applied with the Supabase CLI. Local development runs the stack in Docker with `pnpm db:start`. CI uses no production credentials, and the repository is not linked to the hosted project.
+- **Established.** `pnpm db:types` generates `src/types/database.ts` from the local database. CI fails when the committed file does not match the migrations.
+- **Planned.** The app does not read the database yet. Server code will use a request-scoped Supabase client that carries the user's session (`@supabase/ssr`), so row-level security applies to every query.
+- **Planned.** Browser code uses the publishable key only, for reads and realtime subscriptions permitted by row-level security.
+- **Planned.** Required environment variables are listed in `.env.example`.
+
+## Authentication and authorization
+
+- **Planned.** Spectators never sign in.
+- **Planned.** Staff sign in with Google OAuth through Supabase Auth.
+- **Established.** Roles are rows in the database, not OAuth claims and not environment lists. The `admins` table holds the admin role. Rows are added by hand as `postgres`, and no application role can write to the table.
+- **Established.** Row-level security enforces the role in Postgres. Everyone can read schools, players, and memberships. Only admins can write them, through the `private.is_admin()` check.
+- **Planned.** Every admin page, route handler, and Server Action checks the role on the server, close to the data it reads or writes. A layout check alone is not enough, because layouts do not rerun on every navigation. An unlisted URL is not access control.
+- **Deferred.** The `moderator` role. Feature 001 has admins only.
+
+## Tournament mutations and concurrency (Planned)
+
+- Every authoritative change (scoring, lineups, wheel results, corrections) runs on the server, validated with Zod and the tournament engine.
+- Each change runs in one database transaction that checks the expected match version, so duplicate clicks and concurrent operators cannot both apply. Retrying the same action is safe.
+- Corrections are recorded as new events, not silent overwrites.
+
+## Realtime synchronization (Planned)
+
+- Spectator views subscribe to Supabase Realtime for committed changes only.
+- The database is always authoritative. On reconnect, a client refetches current state instead of replaying missed messages.
+
+## Tournament engine (Planned, phase 7)
+
+- Lives in `src/features/tournament/` as framework-independent TypeScript. No imports from Next.js, React, or Supabase.
+- Pure functions over typed state: given the current state and an action, return the next state or a typed rejection.
+- Deterministic. Randomness (event wheel, player selection) and time are explicit inputs, such as a seed or a supplied random source, so every outcome can be replayed and tested.
+- Rules cover the Mosconi Cup–inspired format with custom singles, doubles, wildcard, and roster showdown events.
+
+## Testing architecture
+
+- **Established.** `pnpm test` runs Vitest in a Node environment over `src/**/*.test.{ts,tsx}`. No unit tests exist yet because no logic exists yet.
+- **Established.** `pnpm test:e2e` runs Playwright (Chromium) against a production build started by Playwright's `webServer`. `tests/e2e/smoke.spec.ts` checks that the home page loads.
+- **Established.** `pnpm db:test` runs pgTAP tests in `supabase/tests/database/` against the local Supabase database. They cover constraints and row-level security for every role.
+- **Established.** CI runs `verify` (format check, lint, typecheck, unit tests, build), `e2e`, and `database` (pgTAP tests and a generated-types check) jobs on pushes to `main` and on pull requests. No job needs secrets.
+- **Planned.** Engine rules are unit tested exhaustively. Component tests add `jsdom` and React Testing Library when the first component needs them.
