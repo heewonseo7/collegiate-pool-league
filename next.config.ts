@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Logos may be 2 MB; leave room for multipart overhead.
+    serverActions: { bodySizeLimit: "3mb" },
   },
   cacheComponents: true,
   partialPrefetching: true,

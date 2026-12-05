@@ -2,8 +2,6 @@
 
 The application database is PostgreSQL in Supabase. The schema lives in `supabase/migrations/`, and the migrations are the source of truth. This page describes what the migrations build, the access rules, and how to change the schema.
 
-The app does not read the database yet. Supabase client code arrives later in phase 3.
-
 ## Tables
 
 All four tables are in the `public` schema. Timestamps are `timestamptz` and default to `now()`. Ids are `uuid` and default to `gen_random_uuid()`.
@@ -101,6 +99,26 @@ Write policies call `(select private.is_admin())`. The function returns true whe
 
 Moderators are deferred. Feature 001 has admins only.
 
+### `assign_player_school`
+
+`public.assign_player_school(p_player_id uuid, p_school_id uuid, p_on date)` ends any open membership that started before `p_on` (`left_at = p_on`) and inserts a new membership starting on `p_on`, in one transaction. Those ranges touch without overlapping. If the open membership already started on `p_on`, the function updates that row's school instead: `left_at` must be after `joined_at`, so a same-day stint cannot be stored as its own row.
+
+- `security definer` with a locked `search_path`; raises unless `private.is_admin()` is true.
+- `EXECUTE` granted to `authenticated` only.
+
+## Storage
+
+### `school-logos`
+
+Public-read bucket for university logos. Paths are stored in `schools.logo_path` as `{school_id}/{uuid}.{ext}`.
+
+| Operation                | Who                                |
+| ------------------------ | ---------------------------------- |
+| SELECT (download)        | `anon`, `authenticated`            |
+| INSERT / UPDATE / DELETE | Admins only (`private.is_admin()`) |
+
+App-side validation: PNG, JPEG, or WebP; at most 2 MiB. No player image bucket.
+
 ## Provision an admin
 
 Admins are granted by hand. No application role can insert into `admins`.
@@ -134,7 +152,7 @@ Docker must be running. The local stack uses ports 55321 (API), 55322 (Postgres)
 
 Never edit a migration that has been applied anywhere. Add a new one. Never change a database by hand.
 
-The repository is not linked to the hosted Supabase project. Applying migrations there (`supabase link`, then `supabase db push`) needs explicit approval from the owner. Local and CI runs never connect to it.
+Applying migrations to the hosted project (`supabase db push --remote`) needs explicit approval from the owner. Local and CI runs never connect to production.
 
 ## Tests
 

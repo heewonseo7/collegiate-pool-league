@@ -1,7 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
-import type { SchoolFields } from "./schemas";
+import {
+  logoExtension,
+  suggestSlug,
+  uniqueSlugCandidate,
+  validateLogoFile,
+  type LogoMimeType,
+  type SchoolFields,
+} from "./schemas";
 
 export type School = Database["public"]["Tables"]["schools"]["Row"];
 
@@ -30,6 +37,21 @@ export async function listSchools(): Promise<School[]> {
   return data ?? [];
 }
 
+export async function getSchoolById(id: string): Promise<School | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("schools")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to load school: ${error.message}`);
+  }
+
+  return data;
+}
+
 export async function getSchoolBySlug(slug: string): Promise<School | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -49,24 +71,32 @@ export async function createSchool(
   fields: SchoolFields,
 ): Promise<{ ok: true; school: School } | { ok: false; error: string }> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("schools")
-    .insert({
-      name: fields.name,
-      short_name: fields.short_name,
-      slug: fields.slug,
-    })
-    .select("*")
-    .single();
+  const base = suggestSlug(fields.name);
 
-  if (error) {
-    if (isUniqueViolation(error)) {
-      return { ok: false, error: "That slug is already in use" };
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const slug = uniqueSlugCandidate(base, attempt);
+    const { data, error } = await supabase
+      .from("schools")
+      .insert({
+        name: fields.name,
+        short_name: fields.short_name,
+        slug,
+      })
+      .select("*")
+      .single();
+
+    if (!error && data) {
+      return { ok: true, school: data };
     }
-    return { ok: false, error: error.message };
+    if (!error || !isUniqueViolation(error)) {
+      return {
+        ok: false,
+        error: error?.message ?? "Failed to create university",
+      };
+    }
   }
 
-  return { ok: true, school: data };
+  return { ok: false, error: "Could not allocate a unique slug" };
 }
 
 export async function updateSchool(
@@ -79,16 +109,12 @@ export async function updateSchool(
     .update({
       name: fields.name,
       short_name: fields.short_name,
-      slug: fields.slug,
     })
     .eq("id", id)
     .select("*")
     .maybeSingle();
 
   if (error) {
-    if (isUniqueViolation(error)) {
-      return { ok: false, error: "That slug is already in use" };
-    }
     return { ok: false, error: error.message };
   }
 
@@ -113,11 +139,9 @@ export async function archiveSchool(
   if (error) {
     return { ok: false, error: error.message };
   }
-
   if (!data) {
     return { ok: false, error: "University not found or not updated" };
   }
-
   return { ok: true };
 }
 
@@ -135,10 +159,97 @@ export async function restoreSchool(
   if (error) {
     return { ok: false, error: error.message };
   }
-
   if (!data) {
     return { ok: false, error: "University not found or not updated" };
   }
-
   return { ok: true };
+}
+
+async function uploadLogoObject(
+  schoolId: string,
+  bytes: ArrayBuffer,
+  mime: LogoMimeType,
+): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  const path = `${schoolId}/${crypto.randomUUID()}.${logoExtension(mime)}`;
+  const { error } = await supabase.storage
+    .from("school-logos")
+    .upload(path, bytes, { contentType: mime, upsert: false });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: true, path };
+}
+
+async function deleteLogoObject(path: string): Promise<void> {
+  const supabase = await createClient();
+  await supabase.storage.from("school-logos").remove([path]);
+}
+
+export async function setSchoolLogo(
+  schoolId: string,
+  file: File,
+): Promise<{ ok: true; school: School } | { ok: false; error: string }> {
+  const validated = validateLogoFile(file);
+  if (!validated.ok) {
+    return validated;
+  }
+
+  const school = await getSchoolById(schoolId);
+  if (!school) {
+    return { ok: false, error: "University not found" };
+  }
+
+  const bytes = await file.arrayBuffer();
+  const uploaded = await uploadLogoObject(schoolId, bytes, validated.mime);
+  if (!uploaded.ok) {
+    return uploaded;
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("schools")
+    .update({ logo_path: uploaded.path })
+    .eq("id", schoolId)
+    .select("*")
+    .maybeSingle();
+
+  if (error || !data) {
+    await deleteLogoObject(uploaded.path);
+    return { ok: false, error: error?.message ?? "Failed to save logo path" };
+  }
+
+  if (school.logo_path && school.logo_path !== uploaded.path) {
+    await deleteLogoObject(school.logo_path);
+  }
+
+  return { ok: true, school: data };
+}
+
+export async function removeSchoolLogo(
+  schoolId: string,
+): Promise<{ ok: true; school: School } | { ok: false; error: string }> {
+  const school = await getSchoolById(schoolId);
+  if (!school) {
+    return { ok: false, error: "University not found" };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("schools")
+    .update({ logo_path: null })
+    .eq("id", schoolId)
+    .select("*")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Failed to clear logo" };
+  }
+
+  if (school.logo_path) {
+    await deleteLogoObject(school.logo_path);
+  }
+
+  return { ok: true, school: data };
 }

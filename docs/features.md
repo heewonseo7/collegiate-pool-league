@@ -270,3 +270,85 @@ Let admins create, edit, and archive universities (`schools`), and let spectator
 
 - Unit: school field schemas (slug, lengths, blank names).
 - End-to-end: unauthenticated admin universities → login; missing public slug shows not-found UI (Cache Components may keep HTTP 200 while streaming).
+
+## Feature 006: Admin UI kit and university upgrade
+
+**Status:** Implemented
+**Roadmap phase:** 2 (partial), 4
+
+### Objective
+
+Give `/admin` a conventional shadcn shell and upgrade university management with search, auto-slugs, and logo storage.
+
+### Requirements
+
+- Admin-scoped shadcn/ui (sidebar, dialogs, tables, forms, Sonner). Public design system stays deferred.
+- University list with search; create/edit in dialogs (name, short name, logo).
+- Auto-generated unique slug on create; slug stable on rename.
+- `school-logos` bucket: public read, admin-only writes; PNG/JPEG/WebP ≤ 2 MiB.
+- Archive and restore. Public `/schools/[slug]` unchanged (no logo on public page yet).
+
+### Scope
+
+- `src/components/ui/`, admin layout, `src/features/universities/` upgrade, storage migration, docs.
+
+### Out of scope
+
+- Public design system, player photos, public player pages, competitions.
+
+### Dependencies
+
+- Features 001–005.
+
+### Acceptance criteria
+
+- [x] Admin shell navigates to Universities and Players.
+- [x] Admins can search, create, edit, archive, restore universities and manage logos.
+- [x] Non-admins cannot mutate schools or storage.
+- [x] `pnpm check`, `pnpm build`, `pnpm test:e2e`, and `pnpm db:test` pass.
+
+### Testing strategy
+
+- Unit: schemas, slug uniqueness helper, logo MIME/size validation.
+- DB: storage policies as feasible; existing school access tests.
+- E2E: unauthenticated `/admin/universities` → login.
+
+## Feature 007: Player management
+
+**Status:** Implemented
+**Roadmap phase:** 5
+
+### Objective
+
+Let admins create and manage players and their university affiliations with preserved history.
+
+### Requirements
+
+- Admin list with search and university filter; create/edit dialogs (first name, last name, university).
+- Auto-generated unique player slug (not shown in UI).
+- Assign/transfer via atomic RPC that ends the open membership and opens a new one on the same day.
+- Archive and restore. No photos, bio, graduation year, or public player pages.
+
+### Scope
+
+- `src/features/players/`, `/admin/players`, membership RPC migration, docs.
+
+### Out of scope
+
+- Player storage, public profiles, stats, competitions.
+
+### Dependencies
+
+- Features 001–006 (schools list for affiliation).
+
+### Acceptance criteria
+
+- [x] Admins can create, edit, archive, restore players and change university without losing history.
+- [x] Unauthenticated `/admin/players` redirects to login.
+- [x] `pnpm check`, `pnpm build`, `pnpm test:e2e`, and `pnpm db:test` pass.
+
+### Testing strategy
+
+- Unit: player schemas and slug helper.
+- DB: membership transfer atomicity / no-overlap via RPC.
+- E2E: unauthenticated `/admin/players` → login.

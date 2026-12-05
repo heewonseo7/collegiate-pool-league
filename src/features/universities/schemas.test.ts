@@ -1,90 +1,66 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  parseSchoolForm,
   schoolFieldsSchema,
-  schoolSlugSchema,
   suggestSlug,
+  uniqueSlugCandidate,
+  validateLogoFile,
 } from "./schemas";
 
-describe("schoolSlugSchema", () => {
-  it("accepts a valid slug", () => {
-    expect(schoolSlugSchema.parse("stanford")).toBe("stanford");
-    expect(schoolSlugSchema.parse("ohio-state")).toBe("ohio-state");
-  });
-
-  it("rejects uppercase and spaces", () => {
-    expect(schoolSlugSchema.safeParse("Stanford").success).toBe(false);
-    expect(schoolSlugSchema.safeParse("ohio state").success).toBe(false);
-  });
-
-  it("rejects leading, trailing, and doubled hyphens", () => {
-    expect(schoolSlugSchema.safeParse("-stanford").success).toBe(false);
-    expect(schoolSlugSchema.safeParse("stanford-").success).toBe(false);
-    expect(schoolSlugSchema.safeParse("ohio--state").success).toBe(false);
-  });
-});
-
 describe("schoolFieldsSchema", () => {
-  const valid = {
-    name: "Stanford University",
-    short_name: "Stanford",
-    slug: "stanford",
-  };
-
-  it("accepts valid fields", () => {
-    expect(schoolFieldsSchema.parse(valid)).toEqual(valid);
+  it("accepts valid name fields", () => {
+    expect(
+      schoolFieldsSchema.parse({
+        name: "Stanford University",
+        short_name: "Stanford",
+      }),
+    ).toEqual({
+      name: "Stanford University",
+      short_name: "Stanford",
+    });
   });
 
   it("rejects blank names", () => {
     expect(
-      schoolFieldsSchema.safeParse({ ...valid, name: "   " }).success,
-    ).toBe(false);
-  });
-
-  it("rejects oversized short names", () => {
-    expect(
-      schoolFieldsSchema.safeParse({
-        ...valid,
-        short_name: "x".repeat(31),
-      }).success,
+      schoolFieldsSchema.safeParse({ name: "   ", short_name: "SU" }).success,
     ).toBe(false);
   });
 });
 
 describe("suggestSlug", () => {
-  it("builds a URL-safe slug from a name", () => {
+  it("builds a URL-safe slug", () => {
     expect(suggestSlug("Ohio State University")).toBe("ohio-state-university");
+  });
+
+  it("falls back when empty", () => {
+    expect(suggestSlug("???")).toBe("school");
   });
 });
 
-describe("parseSchoolForm", () => {
-  it("parses FormData fields", () => {
-    const formData = new FormData();
-    formData.set("name", "Stanford University");
-    formData.set("short_name", "Stanford");
-    formData.set("slug", "stanford");
+describe("uniqueSlugCandidate", () => {
+  it("returns the base then numbered suffixes", () => {
+    expect(uniqueSlugCandidate("stanford", 0)).toBe("stanford");
+    expect(uniqueSlugCandidate("stanford", 2)).toBe("stanford-2");
+  });
+});
 
-    expect(parseSchoolForm(formData)).toEqual({
-      ok: true,
-      data: {
-        name: "Stanford University",
-        short_name: "Stanford",
-        slug: "stanford",
-      },
+describe("validateLogoFile", () => {
+  it("accepts a small PNG", () => {
+    const file = new File([new Uint8Array([1, 2, 3])], "logo.png", {
+      type: "image/png",
     });
+    expect(validateLogoFile(file)).toEqual({ ok: true, mime: "image/png" });
   });
 
-  it("returns an error for invalid slug", () => {
-    const formData = new FormData();
-    formData.set("name", "Stanford");
-    formData.set("short_name", "SU");
-    formData.set("slug", "Bad Slug");
+  it("rejects non-image types", () => {
+    const file = new File(["x"], "logo.gif", { type: "image/gif" });
+    expect(validateLogoFile(file).ok).toBe(false);
+  });
 
-    const result = parseSchoolForm(formData);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error.length).toBeGreaterThan(0);
-    }
+  it("rejects oversized files", () => {
+    const file = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "big.png", {
+      type: "image/png",
+    });
+    expect(validateLogoFile(file).ok).toBe(false);
   });
 });

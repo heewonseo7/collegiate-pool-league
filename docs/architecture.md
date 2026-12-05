@@ -4,20 +4,20 @@ Each section is marked **Established** (exists in the repository now) or **Plann
 
 ## Technology stack
 
-| Concern                 | Choice                                                | Status                    |
-| ----------------------- | ----------------------------------------------------- | ------------------------- |
-| Framework               | Next.js 16 (App Router, Turbopack)                    | Established               |
-| UI runtime              | React 19                                              | Established               |
-| Language                | TypeScript 5, `strict` and `noUncheckedIndexedAccess` | Established               |
-| Styling                 | Tailwind CSS 4                                        | Established, no theme yet |
-| Package manager         | pnpm, Node.js 22                                      | Established               |
-| Lint and format         | ESLint (`eslint-config-next`), Prettier               | Established               |
-| Unit tests              | Vitest                                                | Established               |
-| End-to-end tests        | Playwright (Chromium)                                 | Established               |
-| CI                      | GitHub Actions                                        | Established               |
-| Database                | Supabase PostgreSQL, Supabase CLI for local dev       | Established, phase 3      |
-| Auth, realtime, storage | Supabase Auth (Google), realtime/storage later        | In progress, phase 3      |
-| Runtime validation      | Zod                                                   | Established, phase 3      |
+| Concern                 | Choice                                                | Status               |
+| ----------------------- | ----------------------------------------------------- | -------------------- |
+| Framework               | Next.js 16 (App Router, Turbopack)                    | Established          |
+| UI runtime              | React 19                                              | Established          |
+| Language                | TypeScript 5, `strict` and `noUncheckedIndexedAccess` | Established          |
+| Styling                 | Tailwind CSS 4; admin-scoped shadcn/ui                | In progress          |
+| Package manager         | pnpm, Node.js 22                                      | Established          |
+| Lint and format         | ESLint (`eslint-config-next`), Prettier               | Established          |
+| Unit tests              | Vitest                                                | Established          |
+| End-to-end tests        | Playwright (Chromium)                                 | Established          |
+| CI                      | GitHub Actions                                        | Established          |
+| Database                | Supabase PostgreSQL, Supabase CLI for local dev       | Established, phase 3 |
+| Auth, realtime, storage | Supabase Auth (Google); school-logos storage          | In progress          |
+| Runtime validation      | Zod                                                   | Established, phase 3 |
 
 The Supabase CLI is a dev dependency. `@supabase/supabase-js`, `@supabase/ssr`, and Zod are app dependencies.
 
@@ -28,8 +28,8 @@ One Next.js application in one repository. No separate backend or admin applicat
 ```
 src/
   app/          Routes, layouts, route handlers           Established
-  features/     Domain features (`auth`, `universities`)  In progress
-  components/   UI shared by two or more features         Planned
+  features/     Domain features (`auth`, `universities`, `players`)  In progress
+  components/   Shared UI (`ui/` shadcn primitives for admin)  In progress
   lib/          Shared infrastructure (env, Supabase clients)  Established
   types/        Generated database types                  Established
 supabase/       Migrations, database tests, local config  Established
@@ -52,8 +52,9 @@ A feature imports another feature only through that feature's deliberate public 
 ## Public and administrative interfaces
 
 - **Planned.** Public site in the `(public)` route group. No login. Covers university and player profiles, competitions, live scoreboards, results, statistics, rankings, and presentation mode.
-- **Established.** Admin shell under `/admin` with its own layout. `requireAdmin()` checks Google session claims and the `admins` table. Unauthenticated visitors are sent to `/login`; signed-in non-admins see `/unauthorized`. Universities can be managed under `/admin/universities`. Players, competitions, and live control come later.
-- **Established.** Public university profiles at `/schools/[slug]` (archived schools stay readable).
+- **Established.** Admin shell under `/admin` with its own layout. `requireAdmin()` checks Google session claims and the `admins` table. Unauthenticated visitors are sent to `/login`; signed-in non-admins see `/unauthorized`.
+- **Established.** Admin UI uses shadcn/ui (theme scoped to `/admin`) for universities and players. Competitions and live control come later.
+- **Established.** Public university profiles at `/schools/[slug]` (archived schools stay readable). Public player pages deferred.
 - Both share one Supabase project and one deployment.
 
 ## Server and client responsibilities
@@ -71,7 +72,7 @@ A feature imports another feature only through that feature's deliberate public 
 - **Established.** Server code uses a request-scoped Supabase client (`@supabase/ssr`) that carries the user's session cookies, so row-level security applies to every query. Browser code uses the same publishable key. There is no service-role client in the app.
 - **Established.** `src/proxy.ts` refreshes the auth session on matched requests via `getClaims()`, and sends unauthenticated `/admin` requests to `/login`. Role checks still run in `requireAdmin()`.
 - **Established.** Required public environment variables are listed in `.env.example` and validated with Zod in `src/lib/env.ts` before clients are created.
-- **Established.** The app reads and writes `schools` through feature data access in `src/features/universities/`. Other application tables are unused by the app so far.
+- **Established.** The app reads and writes `schools` and `players` / `school_memberships` through feature data access. Logo files use the `school-logos` storage bucket. Membership changes go through the `assign_player_school` RPC.
 
 ## Authentication and authorization
 

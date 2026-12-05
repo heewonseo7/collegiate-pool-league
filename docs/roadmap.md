@@ -5,10 +5,10 @@ Status values: **Done**, **In progress**, **Not started**. A phase is Done only 
 | #   | Phase                             | Status      | Depends on |
 | --- | --------------------------------- | ----------- | ---------- |
 | 1   | Repository foundation             | Done        | none       |
-| 2   | Design system                     | Not started | 1          |
+| 2   | Design system                     | In progress | 1          |
 | 3   | Database and authentication       | Done        | 1          |
 | 4   | University management             | Done        | 2, 3       |
-| 5   | Player management                 | Not started | 4          |
+| 5   | Player management                 | Done        | 4          |
 | 6   | Competition management            | Not started | 4, 5       |
 | 7   | Tournament engine                 | Not started | 1          |
 | 8   | Administrative tournament control | Not started | 3, 6, 7    |
@@ -27,6 +27,8 @@ Done. Next.js app with strict TypeScript, pnpm, Tailwind, ESLint, Prettier, Vite
 
 Visual identity, typography, color tokens, Tailwind theme, and shared UI primitives used by both interfaces.
 
+In progress for **admin only**: shadcn/ui primitives under `src/components/ui/`, theme tokens scoped to the `/admin` layout. Public design system remains deferred.
+
 ## 3. Database and authentication
 
 Supabase project setup, local development with the Supabase CLI, first migrations, Google OAuth, role records for admins and moderators, row-level security, server-side authorization for `/admin`, and env validation with Zod.
@@ -37,11 +39,13 @@ Done for the current scope. Features 001–004 cover the schema, Supabase client
 
 Admin create and edit for universities. Public university profiles.
 
-Done for the current scope. Feature 005: admin list/create/edit/archive and public `/schools/[slug]` profiles on `schools`, plain markup (design system still deferred). Logos/storage remain out of scope.
+Done for admin scope. Feature 005 shipped plain CRUD and public `/schools/[slug]`. Feature 006 adds shadcn admin UI, search, auto-slugs, and `school-logos` storage. Public logo display remains deferred.
 
 ## 5. Player management
 
 Admin create and edit for players linked to universities. Public player profiles.
+
+Done for admin scope. Feature 007: admin player CRUD, search/filter, and atomic membership assign/transfer. Public player profiles remain deferred.
 
 ## 6. Competition management
 

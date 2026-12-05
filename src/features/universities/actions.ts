@@ -1,90 +1,119 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/features/auth/require-admin";
 
 import {
   archiveSchool,
   createSchool,
+  removeSchoolLogo,
   restoreSchool,
+  setSchoolLogo,
   updateSchool,
 } from "./data";
-import { parseSchoolForm } from "./schemas";
+import { schoolFieldsSchema } from "./schemas";
 
-export type SchoolActionState = {
-  error?: string;
-};
+export type ActionResult = { ok: true } | { ok: false; error: string };
+
+function parseFields(input: unknown) {
+  return schoolFieldsSchema.safeParse(input);
+}
 
 export async function createUniversityAction(
-  _prev: SchoolActionState,
-  formData: FormData,
-): Promise<SchoolActionState> {
+  input: unknown,
+): Promise<ActionResult & { schoolId?: string }> {
   await requireAdmin();
-
-  const parsed = parseSchoolForm(formData);
-  if (!parsed.ok) {
-    return { error: parsed.error };
+  const parsed = parseFields(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid university details",
+    };
   }
 
   const result = await createSchool(parsed.data);
   if (!result.ok) {
-    return { error: result.error };
+    return result;
   }
 
-  redirect(`/admin/universities/${result.school.slug}/edit`);
+  revalidatePath("/admin/universities");
+  return { ok: true, schoolId: result.school.id };
 }
 
 export async function updateUniversityAction(
   schoolId: string,
-  _prev: SchoolActionState,
-  formData: FormData,
-): Promise<SchoolActionState> {
+  input: unknown,
+): Promise<ActionResult> {
   await requireAdmin();
-
-  const parsed = parseSchoolForm(formData);
-  if (!parsed.ok) {
-    return { error: parsed.error };
+  const parsed = parseFields(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid university details",
+    };
   }
 
   const result = await updateSchool(schoolId, parsed.data);
   if (!result.ok) {
-    return { error: result.error };
+    return result;
   }
 
-  redirect(`/admin/universities/${result.school.slug}/edit`);
+  revalidatePath("/admin/universities");
+  return { ok: true };
 }
 
-export async function archiveUniversityAction(formData: FormData) {
+export async function archiveUniversityAction(
+  schoolId: string,
+): Promise<ActionResult> {
   await requireAdmin();
-
-  const id = String(formData.get("id") ?? "");
-  if (!id) {
-    redirect("/admin/universities");
-  }
-
-  const result = await archiveSchool(id);
+  const result = await archiveSchool(schoolId);
   if (!result.ok) {
-    redirect("/admin/universities?error=archive");
+    return result;
   }
-
-  const slug = String(formData.get("slug") ?? "");
-  redirect(slug ? `/admin/universities/${slug}/edit` : "/admin/universities");
+  revalidatePath("/admin/universities");
+  return { ok: true };
 }
 
-export async function restoreUniversityAction(formData: FormData) {
+export async function restoreUniversityAction(
+  schoolId: string,
+): Promise<ActionResult> {
   await requireAdmin();
-
-  const id = String(formData.get("id") ?? "");
-  if (!id) {
-    redirect("/admin/universities");
-  }
-
-  const result = await restoreSchool(id);
+  const result = await restoreSchool(schoolId);
   if (!result.ok) {
-    redirect("/admin/universities?error=restore");
+    return result;
+  }
+  revalidatePath("/admin/universities");
+  return { ok: true };
+}
+
+export async function uploadUniversityLogoAction(
+  schoolId: string,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const file = formData.get("logo");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Choose a logo file" };
   }
 
-  const slug = String(formData.get("slug") ?? "");
-  redirect(slug ? `/admin/universities/${slug}/edit` : "/admin/universities");
+  const result = await setSchoolLogo(schoolId, file);
+  if (!result.ok) {
+    return result;
+  }
+
+  revalidatePath("/admin/universities");
+  return { ok: true };
+}
+
+export async function removeUniversityLogoAction(
+  schoolId: string,
+): Promise<ActionResult> {
+  await requireAdmin();
+  const result = await removeSchoolLogo(schoolId);
+  if (!result.ok) {
+    return result;
+  }
+  revalidatePath("/admin/universities");
+  return { ok: true };
 }

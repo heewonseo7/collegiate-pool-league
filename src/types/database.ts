@@ -141,7 +141,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      assign_player_school: {
+        Args: { p_on: string; p_player_id: string; p_school_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

@@ -6,7 +6,7 @@ Phase 1 (repository foundation) is done. Phase 3 (database and authentication) i
 
 ## Technology stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, Supabase PostgreSQL, `@supabase/ssr` clients, Zod env validation, Google staff sign-in, `/admin` authorization, and university management.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, pnpm, Vitest, Playwright, ESLint, Prettier, GitHub Actions, Supabase PostgreSQL, `@supabase/ssr` clients, Zod env validation, Google staff sign-in, `/admin` with shadcn (universities, players, school logos).
 
 ## Local setup
 
